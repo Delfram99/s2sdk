@@ -33,12 +33,13 @@ public:
 	virtual CSoundEvent *GetSoundEvent( const char *pName ) = 0;
 
 	virtual ResourceHandle_t GetSoundEventResource( const char *pName ) = 0;
-	virtual bool unk101( const char *pName ) = 0;
+	// Requires the tools asset system.
+	virtual bool IsSoundEventInFirstMod( const char *pName ) = 0;
 	virtual void GetSoundEventNames( CUtlVector<const char *> *pOut ) = 0;
 	virtual void GetSoundEventNames( CUtlVector<CUtlString> *pOut ) = 0;
 	virtual void GetSoundEventNamesForResource( CUtlVector<const char *> *pOut, ResourceHandle_t hResource ) = 0;
 	virtual void GetSoundEventNameCompletions( const char *pPartial, CUtlVector<CUtlString> *pOut ) = 0;
-	virtual void unk201( const char **pUnk, void *pUnk2, CUtlVector<const char *> *pNames ) = 0;
+	virtual void WriteSoundEventDefinitionsToKV3( const char **ppNamePrefix, void *pExportContext, CUtlVector<const char *> *pNames ) = 0;
 	virtual void ReleaseSoundEvent( CSoundEvent *pSoundEvent ) = 0;
 	virtual bool RemoveSoundEvent( const char *pName ) = 0;
 	virtual void RemoveAllSoundEvents() = 0;
@@ -47,7 +48,7 @@ public:
 	virtual uint32 GetSoundEventStackHash( const char *pName ) = 0;
 	virtual void GetSoundEventStackName( uint32 nSoundEventHash, CUtlString *pOut ) = 0;
 
-	virtual void *unk301( uint32 nSoundEventHash ) = 0;
+	virtual void *GetSoundEventStackInfo( uint32 nSoundEventHash ) = 0;
 	virtual bool IsSoundEventCustomStack( uint32 nSoundEventHash ) = 0;
 
 	virtual uint32 GetSoundEventDefinitionBaseHash( uint32 nSoundEventHash, int nIndex ) = 0;
@@ -63,10 +64,10 @@ public:
 	// Returns -1.0 for an unknown soundevent and 0.0 when the soundevent has no vsnd_duration.
 	virtual float GetSoundDuration( const char *pName ) = 0;
 	virtual float GetSoundDuration( uint32 nSoundEventHash ) = 0;
-	virtual const char *unk401( const char *pName, bool bUnk ) = 0;
-	virtual void unk402( const char *pName, CUtlVector<CUtlString> *pOut, bool bUnk ) = 0;
-	virtual void unk403( uint32 nSoundEventHash, int16 nUnk ) = 0;
-	virtual void unk403( const char *pName, int16 nUnk ) = 0;
+	virtual const char *GetSoundEventVsndName( const char *pName, bool bUseVsndFields ) = 0;
+	virtual void GetSoundEventVsndNames( const char *pName, CUtlVector<CUtlString> *pOut, bool bUseVsndFields ) = 0;
+	virtual void PreloadSoundEventVsnds( uint32 nSoundEventHash, int16 nMemoryPriority ) = 0;
+	virtual void PreloadSoundEventVsnds( const char *pName, int16 nMemoryPriority ) = 0;
 
 	// AMNOTE: bUnk is ignored.
 	virtual bool AddSoundEvent( const char *pName, KeyValues3 *pKeyValues3, ResourceHandle_t hResource, bool bOverwrite, bool bNoDefer, bool bUnk ) = 0;
@@ -79,30 +80,30 @@ public:
 
 	virtual bool SetSoundEventStackName( const char *pName, const char *pStackName ) = 0;
 	virtual bool SetSoundEventDefinitionFieldByName( const char *pName, const char *pFieldName, const CSosFieldData &data ) = 0;
-	virtual bool unk501( const char *pName, const char *pKey, const char *pValue ) = 0;
+	virtual bool SetSoundEventKeyValue( const char *pName, const char *pKey, const char *pValue ) = 0;
 	virtual bool HasSoundEventDefinitionField( CSoundEvent *pSoundEvent, CUtlStringToken nFieldToken, int nElement ) = 0;
 	virtual bool HasSoundEventDefinitionField( const char *pName, const char *pFieldName, int nElement ) = 0;
 
 	virtual bool SetSoundEventDefinitionField( CSoundEvent *pSoundEvent, CUtlStringToken nFieldToken, const CSosFieldData &data, int nElement ) = 0;
 
 	// AMNOTE: nUnk2 is ignored.
-	virtual bool unk601( CSoundEvent *pSoundEvent, CUtlStringToken nFieldToken, int nUnk, int nUnk2 ) = 0;
-	// AMNOTE: bUnk is ignored.
-	virtual int unk602( uint32 nSoundEventHash, CUtlStringToken nFieldToken, bool *pUnk, bool bUnk ) = 0;
-	virtual int unk603( uint32 nSoundEventHash, CUtlStringToken nFieldToken, bool bUnk ) = 0;
-	virtual bool unk604( uint32 nSoundEventHash, CUtlStringToken nFieldToken, float **ppOut, int nElement, bool bUnk ) = 0;
-	virtual bool unk604( uint32 nSoundEventHash, CUtlStringToken nFieldToken, CUtlString *pOut, int nElement, bool bUnk ) = 0;
-	virtual bool unk604( uint32 nSoundEventHash, CUtlStringToken nFieldToken, void *pOut, int nElement, bool bUnk ) = 0;
+	virtual bool SetSoundEventFieldArraySelection( CSoundEvent *pSoundEvent, CUtlStringToken nFieldToken, int nElement, int nUnk2 ) = 0;
+	// ISoundOpSystem always passes false for bIgnoreBaseEvents here.
+	virtual int GetSoundEventFieldElementCount( uint32 nSoundEventHash, CUtlStringToken nFieldToken, bool *pIsStaticField, bool bIgnoreBaseEvents ) = 0;
+	virtual int GetSoundEventDefinitionFieldValueCount( uint32 nSoundEventHash, CUtlStringToken nFieldToken, bool bIgnoreBaseEvents ) = 0;
+	virtual bool GetSoundEventDefinitionField( uint32 nSoundEventHash, CUtlStringToken nFieldToken, float **ppOut, int nElement, bool bIgnoreBaseEvents ) = 0;
+	virtual bool GetSoundEventDefinitionField( uint32 nSoundEventHash, CUtlStringToken nFieldToken, CUtlString *pOut, int nElement, bool bIgnoreBaseEvents ) = 0;
+	virtual bool GetSoundEventDefinitionField( uint32 nSoundEventHash, CUtlStringToken nFieldToken, KeyValues3 *pOut, int nElement, bool bIgnoreBaseEvents ) = 0;
 	virtual void EnableSoundEventOverrides() = 0;
 	virtual void DisableSoundEventOverrides() = 0;
 	virtual void RestoreOverriddenSoundEvents() = 0;
-	virtual bool unk701( KeyValues *pKeyValues, KeyValues3 *pKeyValues3 ) = 0;
+	virtual bool ConvertSoundEventKVToKV3( KeyValues *pKeyValues, KeyValues3 *pKeyValues3 ) = 0;
 	virtual void CompareSoundEvents( const char *pName, const char *pOtherName ) = 0;
 	virtual bool GetSoundEventVoiceGraph( uint32 nSoundEventHash, CUtlString *pOut ) = 0;
 	virtual void ListDeferredSoundEvents() = 0;
 	virtual void ClearDeferredSoundEvents() = 0;
-	virtual bool unk801( const char *pName, const char *pKey, CUtlString *pValue ) = 0;
-	virtual bool unk802( const char *pName, CUtlVector<CUtlString> *pOut, float *pUnk ) = 0;
+	virtual bool GetSoundEventKeyValue( const char *pName, const char *pKey, CUtlString *pValue ) = 0;
+	virtual bool GetSoundEventVsndsAndMaxDuration( const char *pName, CUtlVector<CUtlString> *pOut, float *pInOutMaxDuration ) = 0;
 };
 
 #endif // ISOUNDEVENTMANAGER_H
